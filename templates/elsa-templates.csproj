@@ -26,6 +26,7 @@
         <PackageReference Include="Elsa.Shells.Api" Version="3.9.0" />
         <PackageReference Include="CShells.AspNetCore" Version="0.0.28" />
         <PackageReference Include="CShells.FastEndpoints" Version="0.0.28" />
+        <PackageReference Include="System.Security.Cryptography.Pkcs" Version="8.0.2" />
     </ItemGroup>
 
     <ItemGroup>
