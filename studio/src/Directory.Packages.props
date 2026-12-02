@@ -55,7 +55,7 @@
     <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="8.0.33" />
     <PackageVersion Include="Microsoft.AspNetCore.SignalR.Client" Version="8.0.33" />
     <PackageVersion Include="Microsoft.AspNetCore.WebUtilities" Version="8.0.34" />
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.10" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.14" />
     <PackageVersion Include="Microsoft.JSInterop" Version="8.0.33" />
     <PackageVersion Include="Microsoft.Extensions.Http.Polly" Version="9.0.18" />
     <PackageVersion Include="Refit.HttpClientFactory" Version="9.0.2" />
@@ -95,7 +95,7 @@
     <PackageVersion Include="Microsoft.AspNetCore.WebUtilities" Version="10.0.15" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.14" />
     <PackageVersion Include="Microsoft.JSInterop" Version="10.0.14" />
-    <PackageVersion Include="Microsoft.Extensions.Http.Polly" Version="10.0.10" />
+    <PackageVersion Include="Microsoft.Extensions.Http.Polly" Version="10.0.14" />
     <PackageVersion Include="Refit.HttpClientFactory" Version="10.0.1" />
     <PackageVersion Include="Refit" Version="10.0.1" />
   </ItemGroup>
