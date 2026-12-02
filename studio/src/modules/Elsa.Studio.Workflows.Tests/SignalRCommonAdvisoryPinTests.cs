@@ -19,7 +19,9 @@ public class SignalRCommonAdvisoryPinTests
     {
         var versions = RestoredPackageVersionReader.Read(PackageId);
         Assert.NotEmpty(versions);
-        Assert.All(versions, version => Assert.Equal(ExpectedPatchedVersion, version));
+        Assert.All(versions, version => Assert.True(
+            version >= ExpectedPatchedVersion,
+            $"{PackageId} {version} is below the patched version {ExpectedPatchedVersion} (GHSA-334f-vvp4-7g6p)."));
     }
 
     [Fact]
