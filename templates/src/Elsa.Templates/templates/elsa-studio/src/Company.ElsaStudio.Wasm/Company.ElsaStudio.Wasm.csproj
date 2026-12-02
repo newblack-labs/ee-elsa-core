@@ -12,6 +12,8 @@
         <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.8" />
         <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Authentication" Version="10.0.8" />
         <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.8" PrivateAssets="all" />
+        <PackageReference Include="Microsoft.AspNetCore.SignalR.Common" Version="10.0.13" />
+        <PackageReference Include="Microsoft.AspNetCore.WebUtilities" Version="10.0.15" />
         <PackageReference Include="Elsa.Studio" Version="3.9.0" />
         <PackageReference Include="Elsa.Studio.Core.BlazorWasm" Version="3.9.0" />
         <PackageReference Include="Elsa.Studio.DomInterop" Version="3.9.0" />
