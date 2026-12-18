@@ -131,3 +131,8 @@ BenchmarkDotNet.Artifacts/
 # Python bytecode
 __pycache__/
 *.py[cod]
+
+# Local environment files (may hold secrets)
+.env
+.env.*
+!.env.example
