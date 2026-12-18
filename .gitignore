@@ -122,3 +122,8 @@ docker/docker-compose-datadog.yml
 TestResults/
 artifacts/
 BenchmarkDotNet.Artifacts/
+
+# Local environment files (may hold secrets)
+.env
+.env.*
+!.env.example
