@@ -41,6 +41,8 @@
     <PackageVersion Include="ThrottleDebounce" Version="2.0.1" />
     <PackageVersion Include="xunit" Version="2.9.3" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="2.8.2" PrivateAssets="All" />
+    <!-- Microsoft.Bcl.Cryptography 10.0.0-10.0.15 affected (via Microsoft.IdentityModel.Tokens 8.19.2); referenced directly where it flows in. -->
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net8.0'">
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.33" />
