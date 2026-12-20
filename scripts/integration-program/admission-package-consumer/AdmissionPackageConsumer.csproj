@@ -9,7 +9,9 @@
     <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
     <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
   </PropertyGroup>
-  <ItemGroup>
+  <!-- Without CandidateVersion the fixture restores empty, so repo-wide restores (GitHub's automatic dependency
+       submission restores every project file) do not fail on it; building still requires CandidateVersion. -->
+  <ItemGroup Condition="'$(CandidateVersion)' != ''">
     <PackageReference Include="Elsa.Connections" Version="$(CandidateVersion)" />
     <PackageReference Include="Elsa.Connections.Credentials.Workflows" Version="$(CandidateVersion)" />
     <PackageReference Include="Elsa.Connections.Credentials.Persistence.EFCore" Version="$(CandidateVersion)" />
@@ -21,7 +23,7 @@
     <PackageReference Include="Elsa.Persistence.EFCore.PostgreSql" Version="$(CandidateVersion)" />
     <PackageReference Include="Elsa.Workflows.Runtime" Version="$(CandidateVersion)" />
   </ItemGroup>
-  <Target Name="RequireCandidateVersion" BeforeTargets="Restore;PrepareForBuild" Condition="'$(CandidateVersion)' == ''">
+  <Target Name="RequireCandidateVersion" BeforeTargets="PrepareForBuild" Condition="'$(CandidateVersion)' == ''">
     <Error Text="CandidateVersion is required; this fixture consumes one unpublished package candidate." />
   </Target>
 </Project>
