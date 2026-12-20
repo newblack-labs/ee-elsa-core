@@ -9,7 +9,7 @@
         <ElsaExtensionsVersion>3.9.0</ElsaExtensionsVersion>
         <MicrosoftVersion>10.0.9</MicrosoftVersion>
         <!-- Keep WebAssembly and its centrally pinned dependencies on the patched debugger release. -->
-        <WebAssemblyPatchedVersion>10.0.14</WebAssemblyPatchedVersion>
+        <WebAssemblyPatchedVersion>10.0.16</WebAssemblyPatchedVersion>
     </PropertyGroup>
     <ItemGroup>
         <PackageVersion Include="Elsa" Version="$(ElsaVersion)"/>
