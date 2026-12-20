@@ -93,7 +93,7 @@ class SqlServerSecretsBridgeFixtureTests(unittest.TestCase):
 
         self.assertIn('<RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>', project_text)
         self.assertEqual(21, sum(package.get('type') == 'Project' for package in graph.values()))
-        self.assertEqual(73, sum(package.get('type') != 'Project' for package in graph.values()))
+        self.assertEqual(75, sum(package.get('type') != 'Project' for package in graph.values()))
         for project_id in ('Elsa.Common', 'Elsa.Persistence.EFCore.Common', 'Elsa.Persistence.EFCore',
                            'Elsa.Persistence.EFCore.SqlServer', 'Elsa.Secrets',
                            'Elsa.Secrets.Persistence.EFCore', 'Elsa.Secrets.Persistence.EFCore.SqlServer', 'Elsa.Tenants'):
