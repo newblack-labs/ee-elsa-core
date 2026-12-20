@@ -5,6 +5,8 @@
   <ItemGroup>
     <PackageReference Include="Elsa.Secrets.Persistence.EFCore" Version="[3.8.4]" />
     <PackageReference Include="Elsa.Secrets.Persistence.EFCore.Sqlite" Version="[3.8.4]" />
+    <!-- GHSA-jhxf-6qff-p2jg / GHSA-mr7c-36pq-2g89: System.Text.Json 10.0.0-10.0.15 affected (transitive via the pinned Elsa packages). -->
+    <PackageReference Include="System.Text.Json" Version="10.0.16" />
   </ItemGroup>
   <ItemGroup Condition="'$(IncludeLegacyConsumer)' == 'true'">
     <Compile Include="../shared/LegacySecretsConsumer.cs" Link="LegacySecretsConsumer.cs" />
