@@ -5,6 +5,8 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="CShells.AspNetCore" />
+    <!-- Keeps System.Text.Json on the patched version against CShells' 10.0.1; every React Studio module builds on this host. -->
+    <PackageReference Include="System.Text.Json" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <InternalsVisibleTo Include="Elsa.ReactStudio.Host.Tests" />
     <EmbeddedResource Include="../../dist/**/*" LogicalName="ReactStudio/%(RecursiveDir)%(Filename)%(Extension)" />
