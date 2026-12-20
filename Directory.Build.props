@@ -13,7 +13,7 @@
              Quartz, Retention, Csv, Caching.Distributed) bind to, causing a runtime
              FileNotFoundException. Keep it equal to the extension packages' version in Nexum's
              Directory.Packages.props. -->
-        <Version>3.10.2</Version>
+        <Version>3.11.1</Version>
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
 
