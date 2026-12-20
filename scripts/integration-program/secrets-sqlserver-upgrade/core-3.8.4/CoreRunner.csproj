@@ -11,5 +11,7 @@
   <ItemGroup>
     <PackageReference Include="Elsa.Secrets.Persistence.EFCore" Version="[3.8.4]" />
     <PackageReference Include="Elsa.Secrets.Persistence.EFCore.SqlServer" Version="[3.8.4]" />
+    <!-- Pkcs 9.0.0-9.0.20 affected (transitive via Microsoft.Data.SqlClient); 9.0.21 is the first patched 9.x. -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="9.0.21" />
   </ItemGroup>
 </Project>
