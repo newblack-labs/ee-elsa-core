@@ -11,6 +11,8 @@
 
     <ItemGroup>
         <PackageReference Include="Testcontainers.MySql" />
+        <!-- SSH.NET <= 2025.1.0 affected (via Testcontainers 4.9.0). -->
+        <PackageReference Include="SSH.NET" />
         <ProjectReference Include="..\..\..\src\common\Elsa.Testing.Shared\Elsa.Testing.Shared.csproj" />
         <ProjectReference Include="..\..\..\src\modules\Elsa.Persistence.EFCore.MySql\Elsa.Persistence.EFCore.MySql.csproj" />
     </ItemGroup>
