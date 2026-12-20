@@ -1,10 +1,12 @@
+<!-- spike-feed: the Spike packages come from artifacts/feed, which verify.sh creates and fills; without it the
+     project restores without them, so a repository-wide restore (GitHub's dependency submission) does not fail. -->
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <PropertyGroup>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Elsa.ReactStudio.Spike.Labels" />
-    <PackageReference Include="Example.ReactStudio.Spike.Weather" />
+    <PackageReference Include="Elsa.ReactStudio.Spike.Labels" Condition="Exists('$(MSBuildThisFileDirectory)../artifacts/feed')" />
+    <PackageReference Include="Example.ReactStudio.Spike.Weather" Condition="Exists('$(MSBuildThisFileDirectory)../artifacts/feed')" />
     <PackageReference Include="Yarp.ReverseProxy" />
   </ItemGroup>
 </Project>

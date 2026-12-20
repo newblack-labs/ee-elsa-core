@@ -1,6 +1,8 @@
+<!-- spike-feed: the Spike packages come from artifacts/feed, which verify.sh creates and fills; without it the
+     project restores without them, so a repository-wide restore (GitHub's dependency submission) does not fail. -->
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <PackageReference Include="Elsa.ReactStudio.Spike" />
+    <PackageReference Include="Elsa.ReactStudio.Spike" Condition="Exists('$(MSBuildThisFileDirectory)../artifacts/feed')" />
     <EmbeddedResource Include="../client/dist/labels/*" LogicalName="module/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>
