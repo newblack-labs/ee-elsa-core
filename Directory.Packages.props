@@ -222,5 +222,7 @@
         <PackageVersion Include="xunit.extensibility.core" Version="2.9.3"/>
         <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" PrivateAssets="All"/>
         <PackageVersion Include="Yarp.ReverseProxy" Version="2.3.0"/>
+        <!-- Transitive via FastEndpoints.Swagger -> NSwag -> NJsonSchema.Yaml (16.3.0, GHSA-r5w3-c3gf-w53h). -->
+        <PackageVersion Include="YamlDotNet" Version="18.1.2"/>
     </ItemGroup>
 </Project>

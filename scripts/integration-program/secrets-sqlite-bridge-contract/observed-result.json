@@ -36,7 +36,7 @@
       }
     },
     "core-3.8.4": {
-      "sha256": "30ec099e3433fc982e6ac33ef421423adebf743d0441787c76077f633e9758cd",
+      "sha256": "d5cb16737b7581095cb011b983b866edcd69960d6c4ca7293b735acd56077e73",
       "resolvedPackage": {
         "id": "Elsa.Secrets",
         "version": "3.8.4",

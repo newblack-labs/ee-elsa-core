@@ -17,6 +17,8 @@
         <PackageReference Include="FastEndpoints.Swagger" />
         <!-- See Elsa.Features: keeps System.Text.Json on the patched version against CShells' 10.0.1. -->
         <PackageReference Include="System.Text.Json" />
+        <!-- NJsonSchema.Yaml (via FastEndpoints.Swagger) still asks for YamlDotNet 16.3.0 (GHSA-r5w3-c3gf-w53h). -->
+        <PackageReference Include="YamlDotNet" />
     </ItemGroup>
 
     <ItemGroup>

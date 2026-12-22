@@ -12,5 +12,6 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="Elsa.Secrets.Persistence.EFCore" Version="[3.8.1]" />
     <PackageReference Include="Elsa.Secrets.Persistence.EFCore.PostgreSql" Version="[3.8.1]" />
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 </Project>

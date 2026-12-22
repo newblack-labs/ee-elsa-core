@@ -49,7 +49,7 @@
   },
   "packageLocks": {
     "extensions-3.8.1": {
-      "sha256": "04f92906c361a267cf8bec1d49eb6dfae1b9735af7dff857c577b7cad9a45ea9",
+      "sha256": "6020e31f9abec46aee372b2b2db6921af8c231f7e2c038ddb3e5766bb90f8d47",
       "directPackages": {
         "Elsa.Secrets.Persistence.EFCore": {
           "version": "3.8.1",
@@ -64,7 +64,7 @@
       }
     },
     "core-3.8.4": {
-      "sha256": "697ab600f9416aee6b4a960f0440c7820796cd27d5a41563056984073ee2b16e",
+      "sha256": "baca4c98b6d0bb6877cd27d9b18bfe3cd5476ae170efccf890f1eda481546f41",
       "directPackages": {
         "Elsa.Secrets.Persistence.EFCore": {
           "version": "3.8.4",
