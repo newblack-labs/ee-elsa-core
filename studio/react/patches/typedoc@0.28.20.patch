@@ -1,0 +1,27 @@
+diff --git a/dist/node-utils.js b/dist/node-utils.js
+index 96a483d44c9ca066a5128dc40abcffdb8a3aee4b..2563289fcb38d3eafcfe31c42f39bcdf5254d59c 100644
+--- a/dist/node-utils.js
++++ b/dist/node-utils.js
+@@ -316,6 +316,8 @@ function discoverFiles(rootDir, controller) {
+ }
+ function glob(pattern, root, options = {}) {
+   const mini = new Minimatch2(pattern);
++  // Backport of TypeStrong/typedoc#3177: `matchOne` was private in minimatch 10 and removed in 11.
++  const partialMini = new Minimatch2(pattern, { partial: true, flipNegate: true });
+   const shouldIncludeNodeModules = pattern.includes("node_modules");
+   const controller = {
+     matches(path) {
+@@ -325,12 +327,7 @@ function glob(pattern, root, options = {}) {
+       if (childPath[childPath.length - 1] === "node_modules" && !shouldIncludeNodeModules) {
+         return false;
+       }
+-      return mini.set.some((row) => mini.matchOne(
+-        childPath,
+-        row,
+-        /* partial */
+-        true
+-      ));
++      return partialMini.match(childPath.join("/"));
+     },
+     matchDirectories: options.includeDirectories,
+     followSymlinks: options.followSymlinks
