@@ -4,11 +4,6 @@
   "workspaces": [
     "wrappers/*"
   ],
-  "dependencies": {
-  },
-  "devDependencies": {
-    "lerna": "^10.0.1"
-  },
   "overrides": {
     "js-yaml": "^4.3.2",
     "pacote": "^22.0.2",

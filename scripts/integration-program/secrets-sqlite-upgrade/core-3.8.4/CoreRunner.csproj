@@ -10,5 +10,6 @@
   <ItemGroup>
     <PackageReference Include="Elsa.Secrets.Persistence.EFCore" Version="[3.8.4]" />
     <PackageReference Include="Elsa.Secrets.Persistence.EFCore.Sqlite" Version="[3.8.4]" />
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 </Project>
