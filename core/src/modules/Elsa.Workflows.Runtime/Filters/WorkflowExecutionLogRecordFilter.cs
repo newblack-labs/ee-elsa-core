@@ -98,12 +98,12 @@ public class WorkflowExecutionLogRecordFilter
         if(filter.ExcludeActivityTypes != null) queryable = queryable.Where(x => !filter.ExcludeActivityTypes.Contains(x.ActivityType));
         if (!string.IsNullOrWhiteSpace(filter.SearchTerm))
         {
+            // Not the message: a host may mask it in the answer, and a search would still tell what is in it.
             var term = filter.SearchTerm.ToLowerInvariant();
             queryable = queryable.Where(x =>
                 (x.ActivityName != null && x.ActivityName.ToLower().Contains(term)) ||
                 x.ActivityType.ToLower().Contains(term) ||
-                (x.EventName != null && x.EventName.ToLower().Contains(term)) ||
-                (x.Message != null && x.Message.ToLower().Contains(term)));
+                (x.EventName != null && x.EventName.ToLower().Contains(term)));
         }
 
         return queryable;

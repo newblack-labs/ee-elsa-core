@@ -30,20 +30,21 @@ internal class Cancel(IWorkflowInstanceStore workflowInstanceStore, IWorkflowCan
         // A finished run is still passed on: runs it started may be going, and those are cancelled with it.
         if (instance == null || !await workflowCancellationService.CancelWorkflowAsync(request.Id, cancellationToken))
         {
-            await SendRefusalAsync(StatusCodes.Status404NotFound, "workflow_instance_not_found", "This run does not exist.", cancellationToken);
+            await SendAsync(StatusCodes.Status404NotFound, "workflow_instance_not_found", "This run does not exist.", cancellationToken);
             return;
         }
 
         if (finished)
         {
-            await SendRefusalAsync(StatusCodes.Status409Conflict, "workflow_instance_finished", "This run had already ended. Runs it started that were still going are cancelled.", cancellationToken);
+            // Still a success, as it always was: a client with an older list treats an error here as a failure of its own.
+            await SendAsync(StatusCodes.Status200OK, "workflow_instance_finished", "This run had already ended. Runs it started that were still going are cancelled.", cancellationToken);
             return;
         }
 
         await Send.OkAsync(cancellation: cancellationToken);
     }
 
-    private Task SendRefusalAsync(int statusCode, string code, string message, CancellationToken cancellationToken)
+    private Task SendAsync(int statusCode, string code, string message, CancellationToken cancellationToken)
     {
         HttpContext.MarkResponseStart();
         HttpContext.Response.StatusCode = statusCode;

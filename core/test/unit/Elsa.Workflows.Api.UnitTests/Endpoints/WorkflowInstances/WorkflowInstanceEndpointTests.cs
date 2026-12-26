@@ -67,11 +67,11 @@ public class WorkflowInstanceEndpointTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Cancel_FinishedInstance_ReturnsConflictAndStillCancelsWhatItStarted()
+    public async Task Cancel_FinishedInstance_SaysSoAndStillCancelsWhatItStarted()
     {
         await SaveInstanceAsync("finished", WorkflowStatus.Finished);
         using var response = await CancelAsync("finished");
-        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("workflow_instance_finished", (await ReadAsync(response)).GetProperty("code").GetString());
         await _cancellation.Received(1).CancelWorkflowAsync("finished", Arg.Any<CancellationToken>());
     }
@@ -105,10 +105,10 @@ public class WorkflowInstanceEndpointTests : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData("REFUSED", "2")]
-    [InlineData("fetch", "2")]
+    [InlineData("FETCH", "2")]
     [InlineData("started", "1")]
-    public async Task Journal_SearchesNamesEventsAndMessages(string term, string expectedId)
+    [InlineData("refused", null)] // in a message only, which a host may mask
+    public async Task Journal_SearchesNamesAndEventsButNotMessages(string term, string? expectedId)
     {
         await SaveEntryAsync("1", "Write", "Started", null);
         await SaveEntryAsync("2", "Fetch order", "Faulted", "The server refused it");
@@ -116,7 +116,7 @@ public class WorkflowInstanceEndpointTests : IAsyncLifetime
         using var response = await _host.SendAsync(HttpMethod.Post, "/workflow-instances/run/journal", "workflows/instances:view",
             content: JsonContent.Create(new { filter = new { searchTerm = term } }));
 
-        Assert.Equal(expectedId, Assert.Single((await ReadAsync(response)).GetProperty("items").EnumerateArray()).GetProperty("id").GetString());
+        Assert.Equal(expectedId, (await ReadAsync(response)).GetProperty("items").EnumerateArray().SingleOrDefault() is { ValueKind: JsonValueKind.Object } item ? item.GetProperty("id").GetString() : null);
     }
 
     private Task<HttpResponseMessage> CancelAsync(string id) => _host.SendAsync(HttpMethod.Post, $"/cancel/workflow-instances/{id}", "workflows/instances:cancel");
