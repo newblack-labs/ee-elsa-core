@@ -88,8 +88,40 @@ internal sealed class CompletePreview(PreviewSignInService previews) : ElsaEndpo
     {
         var parameters = HttpContext.Request.Query.ToDictionary(x => x.Key, x => (IReadOnlyCollection<string>)x.Value.Where(value => value is not null).Select(value => value!).ToArray(), StringComparer.Ordinal);
         var result = await previews.CompleteAsync(Route<string>("connectionId")!, HttpContext.Request.Query["state"].ToString(), parameters, cancellationToken);
-        HttpContext.Response.StatusCode = result is PreviewCallbackResult.Completed ? StatusCodes.Status200OK : StatusCodes.Status400BadRequest;
-        await HttpContext.Response.WriteAsJsonAsync(new { completed = result is PreviewCallbackResult.Completed }, cancellationToken);
+        var reason = (result as PreviewCallbackResult.Invalid)?.Reason;
+        HttpContext.Response.StatusCode = reason is null ? StatusCodes.Status200OK : StatusCodes.Status400BadRequest;
+
+        // The provider sends a person's browser here; everything else keeps getting JSON.
+        if (HttpContext.Request.GetTypedHeaders().Accept.Any(accept => accept.MediaType.Equals("text/html", StringComparison.OrdinalIgnoreCase)))
+        {
+            HttpContext.Response.ContentType = "text/html; charset=utf-8";
+            HttpContext.Response.Headers.ContentSecurityPolicy = "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'";
+            await HttpContext.Response.WriteAsync(Page(reason), cancellationToken);
+            return;
+        }
+
+        await HttpContext.Response.WriteAsJsonAsync(new { completed = reason is null, reason }, cancellationToken);
+    }
+
+    // Fixed sentences only: nothing of the request or the provider's answer is written into the page.
+    private static string Page(string? reason)
+    {
+        var (title, text) = reason switch
+        {
+            null => ("The test sign-in worked", "You can close this tab. The result is on the page where you started the test."),
+            PreviewFailureReasons.ConnectionChanged => ("The connection was changed", "Its settings changed after you started this test. Close this tab and start the test again."),
+            PreviewFailureReasons.SignInFailed => ("The test sign-in failed", "The identity provider refused the sign-in, or its answer could not be accepted. Close this tab and check the connection's settings."),
+            _ => ("This test sign-in is no longer valid", "It expired or was already used. Close this tab and start the test again.")
+        };
+
+        return $$"""
+            <!doctype html>
+            <html lang="en">
+            <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{title}}</title>
+            <style>:root{color-scheme:light dark}body{font:16px/1.5 system-ui,sans-serif;max-width:32rem;margin:20vh auto;padding:0 1.5rem}h1{font-size:1.25rem}</style></head>
+            <body><h1>{{title}}</h1><p>{{text}}</p></body>
+            </html>
+            """;
     }
 }
 

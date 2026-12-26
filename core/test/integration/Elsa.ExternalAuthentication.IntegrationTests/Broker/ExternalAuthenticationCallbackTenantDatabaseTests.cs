@@ -275,6 +275,20 @@ public class ExternalAuthenticationCallbackTenantDatabaseTests
         Assert.Null(accessor.Tenant);
     }
 
+    [Fact(DisplayName = "A preview callback nobody started says it expired or was used")]
+    public async Task CompletePreviewAsync_WhenStateIsUnknown_GivesTheReason()
+    {
+        var accessor = new DefaultTenantAccessor();
+        var acme = TenantWithDatabase("acme", "Tenant-Acme-Database");
+        var clock = new TestClock();
+        var stateStore = new RecordingStateStore(new InMemoryExternalAuthenticationStateStore(clock), new AmbientDatabaseLog(accessor));
+        var harness = CreatePreviewService(new BrokerSecurityTests.RecordingAdapter(), accessor, acme, stateStore, new HmacExternalAuthenticationHandleHasher(), clock);
+
+        var result = await harness.Service.CompleteAsync("connection-a", "unknown", new Dictionary<string, IReadOnlyCollection<string>>());
+
+        Assert.Equal(PreviewFailureReasons.ExpiredOrUsed, Assert.IsType<PreviewCallbackResult.Invalid>(result).Reason);
+    }
+
     [Fact(DisplayName = "A preview authorize with no tenant header looks up PreviewStart in the tenant database")]
     public async Task AuthorizeAsync_WhenTenantHeaderIsMissing_UsesTheTenantDatabase()
     {

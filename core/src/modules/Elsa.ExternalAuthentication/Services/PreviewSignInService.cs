@@ -99,11 +99,11 @@ public sealed class PreviewSignInService(
             return new PreviewCallbackResult.Invalid();
         var lookup = await management.FindAsync(connectionId, transaction.TenantId, cancellationToken);
         if (lookup is not ManagementConnectionLookupResult.Found(var connection) || !string.Equals(connection.Connection.MaterialRevision, transaction.ConnectionMaterialRevision, StringComparison.Ordinal) || !adapters.TryGet(connection.Connection.AdapterType, out var adapter))
-            return new PreviewCallbackResult.Invalid();
+            return new PreviewCallbackResult.Invalid(PreviewFailureReasons.ConnectionChanged);
         var secrets = await ResolveSecretsAsync(connection.Connection.SecretBindings, cancellationToken);
         try
         {
-            if (!string.Equals(transaction.SecretGenerationFingerprint, SecretFingerprint(secrets), StringComparison.Ordinal)) return new PreviewCallbackResult.Invalid();
+            if (!string.Equals(transaction.SecretGenerationFingerprint, SecretFingerprint(secrets), StringComparison.Ordinal)) return new PreviewCallbackResult.Invalid(PreviewFailureReasons.ConnectionChanged);
             var protectedPayload = transaction.ProtectedPayload;
             transaction.ProtectedPayload = dataProtection.CreateProtector("Elsa.ExternalAuthentication.AdapterPayload.v1").Unprotect(protectedPayload);
             ExternalAuthenticationResult authentication;
@@ -121,7 +121,7 @@ public sealed class PreviewSignInService(
             return new PreviewCallbackResult.Completed();
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
-        catch { return new PreviewCallbackResult.Invalid(); }
+        catch { return new PreviewCallbackResult.Invalid(PreviewFailureReasons.SignInFailed); }
         finally { Dispose(secrets); }
     }
 
@@ -162,4 +162,17 @@ public sealed class PreviewSignInService(
 
 public abstract record PreviewInitiationResult { private PreviewInitiationResult() { } public sealed record Started(string Handle, DateTimeOffset ExpiresAt) : PreviewInitiationResult; public sealed record NotFound : PreviewInitiationResult; public sealed record PreconditionFailed(long CurrentRevision) : PreviewInitiationResult; public sealed record Forbidden : PreviewInitiationResult; }
 public abstract record PreviewAuthorizeResult { private PreviewAuthorizeResult() { } public sealed record Redirect(Uri NavigationUri) : PreviewAuthorizeResult; public sealed record Invalid : PreviewAuthorizeResult; }
-public abstract record PreviewCallbackResult { private PreviewCallbackResult() { } public sealed record Completed : PreviewCallbackResult; public sealed record Invalid : PreviewCallbackResult; }
+public abstract record PreviewCallbackResult { private PreviewCallbackResult() { } public sealed record Completed : PreviewCallbackResult; public sealed record Invalid(string Reason = PreviewFailureReasons.ExpiredOrUsed) : PreviewCallbackResult; }
+
+/// <summary>Why a preview did not complete. Codes only: the browser that gets them is anonymous.</summary>
+public static class PreviewFailureReasons
+{
+    /// <summary>The preview does not exist, expired, or was already completed.</summary>
+    public const string ExpiredOrUsed = "expired_or_used";
+
+    /// <summary>The connection or its secrets changed after the preview was started.</summary>
+    public const string ConnectionChanged = "connection_changed";
+
+    /// <summary>The provider refused the sign-in, or its answer could not be accepted.</summary>
+    public const string SignInFailed = "sign_in_failed";
+}
