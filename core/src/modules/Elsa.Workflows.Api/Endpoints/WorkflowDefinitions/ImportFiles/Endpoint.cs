@@ -1,8 +1,10 @@
 using Elsa.Authorization;
 using Elsa.Abstractions;
+using Elsa.Workflows.Api.Models;
 using Elsa.Workflows.Api.Security;
 using Elsa.Workflows.Management;
 using Elsa.Workflows.Management.Models;
+using FastEndpoints;
 using JetBrains.Annotations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -73,10 +75,30 @@ internal class ImportFiles : ElsaEndpoint<WorkflowDefinitionModel>
                 return;
             }
 
-            var count = await ImportWorkflowDefinitionsAsync(models, cancellationToken);
+            var results = await ImportWorkflowDefinitionsAsync(models, cancellationToken);
 
-            if (!ValidationFailed && !HttpContext.Response.HasStarted)
-                await Send.OkAsync(new { Count = count }, cancellationToken);
+            if (HttpContext.Response.HasStarted)
+                return;
+
+            if (ValidationFailed)
+            {
+                // What was imported before or after the one that failed stays imported, so the answer says which.
+                var errors = new CodedErrorResponse(StatusCodes.Status400BadRequest, "import_incomplete", "One or more errors occurred!", new Dictionary<string, string[]>
+                {
+                    ["generalErrors"] = ValidationFailures.Select(failure => failure.ErrorMessage).ToArray()
+                });
+                HttpContext.MarkResponseStart();
+                HttpContext.Response.StatusCode = StatusCodes.Status400BadRequest;
+                await HttpContext.Response.WriteAsJsonAsync(new
+                {
+                    errors.StatusCode, errors.Code, errors.Message, errors.Errors,
+                    Count = results.Count(result => result.Succeeded),
+                    Results = results
+                }, cancellationToken);
+                return;
+            }
+
+            await Send.OkAsync(new { Count = results.Count, Results = results }, cancellationToken);
         }
 
         if (ValidationFailed && !HttpContext.Response.HasStarted)
@@ -98,21 +120,24 @@ internal class ImportFiles : ElsaEndpoint<WorkflowDefinitionModel>
         return true;
     }
 
-    private async Task<int> ImportWorkflowDefinitionsAsync(IEnumerable<WorkflowDefinitionModel> models, CancellationToken cancellationToken)
+    private async Task<List<ImportedWorkflowDefinition>> ImportWorkflowDefinitionsAsync(IEnumerable<WorkflowDefinitionModel> models, CancellationToken cancellationToken)
     {
-        var count = 0;
+        var results = new List<ImportedWorkflowDefinition>();
         foreach (var model in models)
         {
             if (HttpContext.Response.HasStarted)
-                return count;
+                return results;
 
             var result = await ImportSingleWorkflowDefinitionAsync(model, cancellationToken);
-
-            if (result.Succeeded)
-                count++;
+            var imported = result.WorkflowDefinition;
+            results.Add(new(
+                result.Succeeded ? imported.DefinitionId : model.DefinitionId,
+                model.Name?.Trim(),
+                result.Succeeded,
+                result.Succeeded ? [] : result.ValidationErrors.Select(error => error.Message).ToArray()));
         }
 
-        return count;
+        return results;
     }
 
     private async Task<ImportWorkflowResult> ImportSingleWorkflowDefinitionAsync(WorkflowDefinitionModel model, CancellationToken cancellationToken)
