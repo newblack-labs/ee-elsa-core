@@ -1,5 +1,6 @@
 using System.Net.Mime;
 using Elsa.Common.Models;
+using Elsa.Workflows.Api.Models;
 using Elsa.Workflows.Api.Security;
 using Elsa.Workflows.Management;
 using Elsa.Workflows.Runtime;
@@ -78,8 +79,17 @@ internal static class WorkflowExecutionHelper
         
         if (startResponse.CannotStart)
         {
-            httpContext.Response.StatusCode = StatusCodes.Status200OK;
-            await httpContext.Response.SendOkAsync(cancellationToken);
+            // Stays a 200 with the header above, which existing clients read; the body says the same in a readable form.
+            if (!httpContext.Response.HasStarted)
+            {
+                httpContext.Response.StatusCode = StatusCodes.Status200OK;
+                await httpContext.Response.WriteAsJsonAsync(new
+                {
+                    Code = "workflow_cannot_start",
+                    Message = "The workflow was not started: its activation strategy does not allow another run now."
+                }, cancellationToken);
+            }
+
             return;
         }
 
@@ -123,7 +133,9 @@ internal static class WorkflowExecutionHelper
     {
         // Only one failure is possible: the host has the language switched off. That is a property of the
         // deployment rather than of the caller, so it is a 400 explaining what is disabled, never a 403.
-        httpContext.Response.StatusCode = StatusCodes.Status400BadRequest;
-        await httpContext.Response.WriteAsync(result.Message ?? "Workflow script authorization failed.", cancellationToken);
+        const int statusCode = StatusCodes.Status400BadRequest;
+        httpContext.Response.StatusCode = statusCode;
+        var message = result.Message ?? "Workflow script authorization failed.";
+        await httpContext.Response.WriteAsJsonAsync(CodedErrorResponse.Create(statusCode, "script_language_disabled", message), cancellationToken);
     }
 }

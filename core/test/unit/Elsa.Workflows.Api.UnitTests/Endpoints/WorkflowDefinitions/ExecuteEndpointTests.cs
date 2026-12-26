@@ -10,7 +10,9 @@ using Elsa.Workflows.Management;
 using Elsa.Workflows.Management.Entities;
 using Elsa.Workflows.Management.Materializers;
 using Elsa.Workflows.Management.Stores;
+using Elsa.Workflows.Runtime;
 using Microsoft.Extensions.DependencyInjection;
+using NSubstitute;
 
 namespace Elsa.Workflows.Api.UnitTests.Endpoints.WorkflowDefinitions;
 
@@ -21,6 +23,7 @@ public class ExecuteEndpointTests : IAsyncLifetime
     private const string ExecutePermission = "workflows/definitions:execute";
     private const string NoPublishedVersionMessage = "has no published version";
     private readonly MemoryWorkflowDefinitionStore _store = new(new MemoryStore<WorkflowDefinition>());
+    private readonly IWorkflowStarter _starter = Substitute.For<IWorkflowStarter>();
     private AuthorizationTestHost _host = null!;
 
     public async Task InitializeAsync()
@@ -31,6 +34,7 @@ public class ExecuteEndpointTests : IAsyncLifetime
             {
                 services.AddElsa(elsa => elsa.UseWorkflowsApi());
                 services.AddSingleton<IWorkflowDefinitionStore>(_store);
+                services.AddSingleton(_starter);
             });
     }
 
@@ -104,6 +108,19 @@ public class ExecuteEndpointTests : IAsyncLifetime
         Assert.DoesNotContain(errors, error => error.Contains(NoPublishedVersionMessage));
     }
 
+    [Fact]
+    public async Task Post_WorkflowThatCannotStart_KeepsStatusAndHeaderAndSaysSoInTheBody()
+    {
+        _starter.StartWorkflowAsync(default!).ReturnsForAnyArgs(new StartWorkflowResponse { CannotStart = true });
+        var definitionId = await SavePublishedDefinitionAsync(JsonWorkflowMaterializer.MaterializerName, """{"type":"Elsa.Sequence","version":1,"id":"root","nodeId":"root","activities":[]}""");
+        using var response = await ExecuteAsync(HttpMethod.Post, definitionId, JsonContent.Create(new { }));
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("True", Assert.Single(response.Headers.GetValues("x-elsa-workflow-cannot-start")));
+        Assert.Equal("workflow_cannot_start", body.GetProperty("code").GetString());
+    }
+
     private async Task<string> SaveUnpublishedDraftAsync()
     {
         var definitionId = Guid.NewGuid().ToString("N");
@@ -121,7 +138,7 @@ public class ExecuteEndpointTests : IAsyncLifetime
         return definitionId;
     }
 
-    private async Task<string> SavePublishedDefinitionAsync(string materializerName)
+    private async Task<string> SavePublishedDefinitionAsync(string materializerName, string stringData = "{}")
     {
         var definitionId = Guid.NewGuid().ToString("N");
         await _store.SaveAsync(new WorkflowDefinition
@@ -133,7 +150,7 @@ public class ExecuteEndpointTests : IAsyncLifetime
             IsPublished = true,
             Name = "Published",
             MaterializerName = materializerName,
-            StringData = "{}"
+            StringData = stringData
         });
         return definitionId;
     }
