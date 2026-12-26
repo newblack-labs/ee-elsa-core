@@ -34,6 +34,12 @@ internal class Get(IPermissionDescriptorRegistry registry, IPermissionEvaluator 
                 descriptor.SupportedVerbs.Where(verb => evaluator.HasPermission(User, descriptor.Resource, verb)).ToArray()))
             .ToArray();
 
-        return Task.FromResult(new Response(grants));
+        var held = evaluator.GetGrants(User).Select(permission => permission.ToString()).Order(StringComparer.Ordinal).ToArray();
+
+        return Task.FromResult(new Response(grants)
+        {
+            Permissions = held,
+            IsAdministrator = evaluator.HasPermission(User, Permission.All)
+        });
     }
 }

@@ -6,7 +6,14 @@ namespace Elsa.Identity.Endpoints.Me.Permissions;
 /// Present so a client can distinguish "explicitly denied" from "unknown to this server" and drive
 /// rendering safely from a single call.
 /// </param>
-public record Response(IReadOnlyCollection<ResourceGrant> Grants);
+public record Response(IReadOnlyCollection<ResourceGrant> Grants)
+{
+    /// <summary>What the caller holds as it was granted, wildcards included, for showing why something is allowed.</summary>
+    public IReadOnlyCollection<string> Permissions { get; init; } = [];
+
+    /// <summary>Whether the caller may do everything.</summary>
+    public bool IsAdministrator { get; init; }
+}
 
 /// <summary>What the caller may do with one resource.</summary>
 /// <param name="Verbs">

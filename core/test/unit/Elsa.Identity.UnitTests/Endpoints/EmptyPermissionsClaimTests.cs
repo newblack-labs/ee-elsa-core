@@ -29,6 +29,7 @@ namespace Elsa.Identity.UnitTests.Endpoints;
 public sealed class EmptyPermissionsClaimTests : IAsyncLifetime
 {
     private static readonly User NoPerm = new() { Id = "noperm-id", Name = "noperm", Roles = ["noperm"] };
+    private static readonly User Admin = new() { Id = "admin-id", Name = "admin", Roles = ["admin"] };
     private static readonly User Reader = new() { Id = "reader-id", Name = "reader", Roles = ["reader"] };
     private WebApplication _app = null!;
     private HttpClient _client = null!;
@@ -64,6 +65,8 @@ public sealed class EmptyPermissionsClaimTests : IAsyncLifetime
         _app = builder.Build();
         _app.Services.GetRequiredService<MemoryStore<User>>().Save(NoPerm, x => x.Id);
         _app.Services.GetRequiredService<MemoryStore<User>>().Save(Reader, x => x.Id);
+        _app.Services.GetRequiredService<MemoryStore<User>>().Save(Admin, x => x.Id);
+        _app.Services.GetRequiredService<MemoryStore<Role>>().Save(new Role { Id = "admin", Name = "admin", Permissions = ["*:*"] }, x => x.Id);
         _app.Services.GetRequiredService<MemoryStore<Role>>().Save(new Role { Id = "noperm", Name = "noperm" }, x => x.Id);
         _app.Services.GetRequiredService<MemoryStore<Role>>().Save(new Role { Id = "reader", Name = "reader", Permissions = ["identity/users:view"] }, x => x.Id);
         _app.UseAuthentication();
@@ -140,6 +143,27 @@ public sealed class EmptyPermissionsClaimTests : IAsyncLifetime
         Assert.Contains(body!.Grants, x => x.Resource == IdentityPermissions.Users && x.Verbs.Contains(CoreVerbs.View));
     }
 
+    [Fact]
+    public async Task MePermissionsTellsAnAdministratorFromSomeoneWithAGrant()
+    {
+        async Task<MePermissionsResponse> GetAsync(User user)
+        {
+            var response = await SendAuthorizedAsync(HttpMethod.Get, "/identity/me/permissions", (await LoginAsync(user)).AccessToken);
+            return (await response.Content.ReadFromJsonAsync<MePermissionsResponse>(JsonSerializerOptions.Web))!;
+        }
+
+        var admin = await GetAsync(Admin);
+        var reader = await GetAsync(Reader);
+        var nobody = await GetAsync(NoPerm);
+
+        Assert.True(admin.IsAdministrator);
+        Assert.Equal(["*:*"], admin.Permissions);
+        Assert.False(reader.IsAdministrator);
+        Assert.Equal(["identity/users:view"], reader.Permissions);
+        Assert.False(nobody.IsAdministrator);
+        Assert.Empty(nobody.Permissions);
+    }
+
     private static void AssertKnownEmptySentinel(string token)
     {
         var payload = StudioWasmJwtParser.ReadPayload(token);
@@ -176,7 +200,7 @@ public sealed class EmptyPermissionsClaimTests : IAsyncLifetime
         return new(body.AccessToken!, body.RefreshToken!);
     }
 
-    private sealed record MePermissionsResponse(IReadOnlyCollection<MeResourceGrant> Grants);
+    private sealed record MePermissionsResponse(IReadOnlyCollection<MeResourceGrant> Grants, IReadOnlyCollection<string> Permissions, bool IsAdministrator);
 
     private sealed record MeResourceGrant(string Resource, IReadOnlyCollection<string> Verbs);
 
