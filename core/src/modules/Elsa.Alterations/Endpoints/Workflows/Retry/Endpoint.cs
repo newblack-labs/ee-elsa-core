@@ -35,7 +35,7 @@ public class Retry : ElsaEndpoint<Request, Response>
     public override void Configure()
     {
         Routes("/alterations/workflows/retry");
-        Verbs(FastEndpoints.Http.GET, FastEndpoints.Http.POST);
+        Verbs(FastEndpoints.Http.POST);
         RequirePermission(Elsa.Alterations.Permissions.AlterationPermissions.Alterations, CoreVerbs.Execute);
     }
 
@@ -54,7 +54,7 @@ public class Retry : ElsaEndpoint<Request, Response>
             var alterations = activityIds.Select(activityId => new ScheduleActivity { ActivityId = activityId }).Cast<IAlteration>().ToList();
             
             // Run the plan.
-            var results = await _alterationRunner.RunAsync(request.WorkflowInstanceIds, alterations, cancellationToken);
+            var results = await _alterationRunner.RunAsync([workflowInstance.Id], alterations, cancellationToken);
             allResults.AddRange(results);
             
             // Schedule updated workflow.
