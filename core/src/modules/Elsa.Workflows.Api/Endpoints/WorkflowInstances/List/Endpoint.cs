@@ -12,7 +12,7 @@ using Microsoft.AspNetCore.Http;
 namespace Elsa.Workflows.Api.Endpoints.WorkflowInstances.List;
 
 [UsedImplicitly]
-internal class List(IWorkflowInstanceStore store) : ElsaEndpoint<Request, Response>
+internal class List(IWorkflowInstanceStore store, IWorkflowDefinitionStore definitionStore) : ElsaEndpoint<Request, Response>
 {
     public override void Configure()
     {
@@ -53,8 +53,22 @@ internal class List(IWorkflowInstanceStore store) : ElsaEndpoint<Request, Respon
         };
 
         var summaries = await FindAsync(request, filter, pageArgs, cancellationToken);
+        await FillDefinitionNamesAsync(summaries.Items, cancellationToken);
         var response = new Response(summaries.Items, summaries.TotalCount);
         await Send.OkAsync(response, cancellationToken);
+    }
+
+    private async Task FillDefinitionNamesAsync(ICollection<WorkflowInstanceSummary> summaries, CancellationToken cancellationToken)
+    {
+        if (summaries.Count == 0)
+            return;
+
+        var versionIds = summaries.Select(x => x.DefinitionVersionId).Distinct().ToList();
+        var definitions = await definitionStore.FindSummariesAsync(new WorkflowDefinitionFilter { Ids = versionIds }, cancellationToken);
+        var names = definitions.ToDictionary(x => x.Id, x => x.Name);
+
+        foreach (var summary in summaries)
+            summary.DefinitionName = names.GetValueOrDefault(summary.DefinitionVersionId);
     }
 
     private IEnumerable<TEnum> ParseEnumStrings<TEnum>(IEnumerable<string> strings) where TEnum : struct

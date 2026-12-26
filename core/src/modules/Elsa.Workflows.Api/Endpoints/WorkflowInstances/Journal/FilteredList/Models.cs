@@ -21,6 +21,11 @@ internal class Request
     public JournalFilter? Filter { get; set; }
     
     /// <summary>
+    /// Whether each entry carries the state of its activity and its payload. Leaving them out keeps the answer small; an entry still has its message. Defaults to true.
+    /// </summary>
+    public bool? IncludeState { get; set; }
+
+    /// <summary>
     /// The zero-based page number to get.
     /// </summary>
     public int? Page { get; set; }
@@ -47,6 +52,9 @@ internal class JournalFilter
     public ICollection<string>? ActivityNodeIds { get; set; }
     public ICollection<string>? ExcludedActivityTypes { get; set; }
     public ICollection<string>? EventNames { get; set; }
+
+    /// <summary>Text to look for in an entry's activity name, activity type, event name or message, whatever its case.</summary>
+    public string? SearchTerm { get; set; }
 }
 
 internal class Response(ICollection<ExecutionLogRecord> items, long totalCount)

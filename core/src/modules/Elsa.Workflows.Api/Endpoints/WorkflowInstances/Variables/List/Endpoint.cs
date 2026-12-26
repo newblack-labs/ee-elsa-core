@@ -2,6 +2,7 @@ using Elsa.Authorization;
 using Elsa.Abstractions;
 using Elsa.Models;
 using Elsa.Workflows.Management;
+using Elsa.Workflows.Management.Mappers;
 using JetBrains.Annotations;
 using Microsoft.AspNetCore.Http;
 using Open.Linq.AsyncExtensions;
@@ -9,7 +10,7 @@ using Open.Linq.AsyncExtensions;
 namespace Elsa.Workflows.Api.Endpoints.WorkflowInstances.Variables.List;
 
 [UsedImplicitly]
-internal class List(IWorkflowInstanceVariableManager workflowInstanceVariableManager) : ElsaEndpointWithoutRequest<ListResponse<ResolvedVariableModel>>
+internal class List(IWorkflowInstanceVariableManager workflowInstanceVariableManager, VariableDefinitionMapper variableDefinitionMapper) : ElsaEndpointWithoutRequest<ListResponse<ResolvedVariableModel>>
 {
     public override void Configure()
     {
@@ -29,10 +30,14 @@ internal class List(IWorkflowInstanceVariableManager workflowInstanceVariableMan
         }
         
         var variables = await workflowInstanceVariableManager.GetVariablesAsync(workflowInstanceId, ["LargeData"],cancellationToken).ToList();
-        var variableModels = variables.Select(x => new ResolvedVariableModel(x.Variable.Id, x.Variable.Name, x.Value)).ToList();
+        var variableModels = variables.Select(x =>
+        {
+            var definition = variableDefinitionMapper.Map(x.Variable);
+            return new ResolvedVariableModel(x.Variable.Id, x.Variable.Name, x.Value, definition?.TypeName, definition?.IsArray == true);
+        }).ToList();
         var response = new ListResponse<ResolvedVariableModel>(variableModels);
         await Send.OkAsync(response, cancellationToken);
     }
 }
 
-internal record ResolvedVariableModel(string Id, string Name, object? Value);
+internal record ResolvedVariableModel(string Id, string Name, object? Value, string? TypeName, bool IsArray);

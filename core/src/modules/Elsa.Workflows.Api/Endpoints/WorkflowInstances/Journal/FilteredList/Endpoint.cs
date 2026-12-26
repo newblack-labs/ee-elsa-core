@@ -43,10 +43,12 @@ internal class Get : ElsaEndpoint<Request, Response>
             ActivityNodeIds = request.Filter?.ActivityNodeIds,
             ExcludeActivityTypes = request.Filter?.ExcludedActivityTypes,
             EventNames = request.Filter?.EventNames,
+            SearchTerm = request.Filter?.SearchTerm?.Trim(),
         };
         var order = new WorkflowExecutionLogRecordOrder<long>(x => x.Sequence, OrderDirection.Ascending);
         var pageOfRecords = await _store.FindManyAsync(filter, pageArgs, order, cancellationToken);
 
+        var includeState = request.IncludeState != false;
         var models = pageOfRecords.Items.Select(x =>
                 new ExecutionLogRecord(
                     x.Id,
@@ -62,8 +64,8 @@ internal class Get : ElsaEndpoint<Request, Response>
                     x.EventName,
                     x.Message,
                     x.Source,
-                    x.ActivityState,
-                    x.Payload))
+                    includeState ? x.ActivityState : null,
+                    includeState ? x.Payload : null))
             .ToList();
 
         return new(models, pageOfRecords.TotalCount);

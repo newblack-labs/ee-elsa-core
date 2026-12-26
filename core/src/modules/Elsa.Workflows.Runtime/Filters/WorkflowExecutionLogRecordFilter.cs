@@ -73,6 +73,11 @@ public class WorkflowExecutionLogRecordFilter
     public ICollection<string>? EventNames { get; set; }
     
     /// <summary>
+    /// Text to look for in the activity name, activity type, event name or message, whatever its case.
+    /// </summary>
+    public string? SearchTerm { get; set; }
+
+    /// <summary>
     /// Applies the filter to the specified queryable.
     /// </summary>
     public IQueryable<WorkflowExecutionLogRecord> Apply(IQueryable<WorkflowExecutionLogRecord> queryable)
@@ -91,7 +96,16 @@ public class WorkflowExecutionLogRecordFilter
         if (filter.EventNames != null) queryable = queryable.Where(x => filter.EventNames.Contains(x.EventName!));
         if(filter.ExcludeActivityType != null) queryable = queryable.Where(x => x.ActivityType != filter.ExcludeActivityType);
         if(filter.ExcludeActivityTypes != null) queryable = queryable.Where(x => !filter.ExcludeActivityTypes.Contains(x.ActivityType));
-        
+        if (!string.IsNullOrWhiteSpace(filter.SearchTerm))
+        {
+            var term = filter.SearchTerm.ToLowerInvariant();
+            queryable = queryable.Where(x =>
+                (x.ActivityName != null && x.ActivityName.ToLower().Contains(term)) ||
+                x.ActivityType.ToLower().Contains(term) ||
+                (x.EventName != null && x.EventName.ToLower().Contains(term)) ||
+                (x.Message != null && x.Message.ToLower().Contains(term)));
+        }
+
         return queryable;
     }
 }

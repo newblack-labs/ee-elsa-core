@@ -61,6 +61,9 @@ public class WorkflowInstanceSummary
     /// <summary>The ID of the workflow definition.</summary>
     public string DefinitionId { get; set; } = null!;
 
+    /// <summary>The name of the workflow definition in the version that ran. Only filled in by the instances list; null when that version is gone.</summary>
+    public string? DefinitionName { get; set; }
+
     /// <summary>The version ID of the workflow definition.</summary>
     public string DefinitionVersionId { get; set; } = null!;
 

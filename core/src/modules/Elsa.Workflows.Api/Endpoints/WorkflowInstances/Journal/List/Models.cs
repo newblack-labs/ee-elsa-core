@@ -16,6 +16,11 @@ internal class Request
     [BindFrom("id")] public string WorkflowInstanceId { get; set; } = default!;
     
     /// <summary>
+    /// Whether each entry carries the state of its activity and its payload. Leaving them out keeps the answer small; an entry still has its message. Defaults to true.
+    /// </summary>
+    public bool? IncludeState { get; set; }
+
+    /// <summary>
     /// The zero-based page number to get.
     /// </summary>
     public int? Page { get; set; }
