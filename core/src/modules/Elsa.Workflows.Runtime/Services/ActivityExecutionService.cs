@@ -39,6 +39,8 @@ public class ActivityExecutionStatsService : IActivityExecutionStatsService
                 StartedCount = grouping.Count(),
                 CompletedCount = grouping.Count(x => x.CompletedAt != null),
                 UncompletedCount = grouping.Count(x => x.CompletedAt == null),
+                FaultedCount = grouping.Count(x => x.Status == ActivityStatus.Faulted),
+                CanceledCount = grouping.Count(x => x.Status == ActivityStatus.Canceled),
                 IsBlocked = grouping.Any(x => x.HasBookmarks),
                 IsFaulted = grouping.Any(x => x.Status == ActivityStatus.Faulted),
                 AggregateFaultCount = last.AggregateFaultCount,

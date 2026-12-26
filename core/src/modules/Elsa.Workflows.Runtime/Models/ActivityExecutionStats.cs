@@ -31,6 +31,16 @@ public class ActivityExecutionStats
     public long UncompletedCount { get; set; }
 
     /// <summary>
+    /// Gets or sets the number of executions that faulted.
+    /// </summary>
+    public long FaultedCount { get; set; }
+
+    /// <summary>
+    /// Gets or sets the number of executions that were cancelled.
+    /// </summary>
+    public long CanceledCount { get; set; }
+
+    /// <summary>
     /// Gets or sets a value whether this activity is waiting for bookmarks to be resumed.
     /// </summary>
     public bool IsBlocked { get; set; }
