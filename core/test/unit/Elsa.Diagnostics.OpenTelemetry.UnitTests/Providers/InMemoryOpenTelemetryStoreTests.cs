@@ -42,6 +42,22 @@ public class InMemoryOpenTelemetryStoreTests
         Assert.Single(result.Items);
     }
 
+    [Theory]
+    [InlineData(100d, null, "slow")]
+    [InlineData(null, 100d, "fast")]
+    [InlineData(20d, 30d, "fast")]
+    public async Task QueryTracesAsync_FiltersOnDuration(double? min, double? max, string expected)
+    {
+        var context = new OpenTelemetryStoreTestContext();
+        var resource = context.Resource("resource-a", "api");
+        var slow = context.Trace("slow", resource.Id) with { Duration = TimeSpan.FromSeconds(2) };
+        await context.WriteAsync(new OpenTelemetryBatch([resource], [context.Trace("fast", resource.Id), slow], [], [], [], []));
+
+        var result = await context.Store.QueryTracesAsync(new OpenTelemetryTraceFilter { MinDurationMs = min, MaxDurationMs = max });
+
+        Assert.Equal(expected, Assert.Single(result.Items).TraceId);
+    }
+
     [Fact]
     public async Task QueryTracesAsync_WhenTraceIdAppearsInMultipleBatches_ReturnsLatestTrace()
     {

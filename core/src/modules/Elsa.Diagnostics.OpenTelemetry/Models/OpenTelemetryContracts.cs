@@ -15,6 +15,8 @@ public record OpenTelemetryTraceFilter
     public string? TraceId { get; init; }
     public string? WorkflowInstanceId { get; init; }
     public SpanStatus? Status { get; init; }
+    public double? MinDurationMs { get; init; }
+    public double? MaxDurationMs { get; init; }
     public DateTimeOffset? From { get; init; }
     public DateTimeOffset? To { get; init; }
     public string? Search { get; init; }

@@ -84,6 +84,8 @@ public class InMemoryOpenTelemetryStore : IOpenTelemetryStore
             .Where(x => filter.Status == null || x.Status == filter.Status)
             .Where(x => filter.From == null || x.StartTime >= filter.From)
             .Where(x => filter.To == null || x.StartTime <= filter.To)
+            .Where(x => filter.MinDurationMs == null || x.Duration.TotalMilliseconds >= filter.MinDurationMs)
+            .Where(x => filter.MaxDurationMs == null || x.Duration.TotalMilliseconds <= filter.MaxDurationMs)
             .Where(x => string.IsNullOrWhiteSpace(filter.WorkflowInstanceId) || x.WorkflowInstanceIds.Any(id => Matches(id, filter.WorkflowInstanceId)))
             .Where(x => string.IsNullOrWhiteSpace(filter.ResourceId) || x.ResourceIds.Contains(filter.ResourceId, StringComparer.OrdinalIgnoreCase))
             .Where(x => serviceResourceIds == null || x.ResourceIds.Any(serviceResourceIds.Contains))

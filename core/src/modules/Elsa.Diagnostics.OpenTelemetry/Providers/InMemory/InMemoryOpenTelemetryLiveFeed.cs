@@ -206,6 +206,12 @@ public class InMemoryOpenTelemetryLiveFeed(IOptions<OpenTelemetryDiagnosticsOpti
             if (serviceResourceIds != null && !trace.ResourceIds.Any(serviceResourceIds.Contains))
                 return false;
 
+            if (filter.MinDurationMs != null && trace.Duration.TotalMilliseconds < filter.MinDurationMs)
+                return false;
+
+            if (filter.MaxDurationMs != null && trace.Duration.TotalMilliseconds > filter.MaxDurationMs)
+                return false;
+
             if (!string.IsNullOrWhiteSpace(filter.Search) && !Matches(trace.TraceId, filter.Search) && !Matches(trace.Name, filter.Search))
                 return false;
 
